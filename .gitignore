@@ -1,0 +1,33 @@
+# PyInstaller
+build/
+dist/
+release/
+*.spec.bak
+ 
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-test/
+*.egg-info/
+ 
+# Editors / OS
+.vscode/
+.idea/
+.spyproject/
+.DS_Store
+Thumbs.db
+ 
+# Analysis output — never commit image data or results
+*.czi
+*.svs
+*.ndpi
+*.scn
+*.mrxs
+*_analysis.xlsx
+*_summary.xlsx
+*_excluded_tiles.xlsx
+*_roi.json
+*_histograms_*.npz
+*_overview.png
+*_histo*.png
