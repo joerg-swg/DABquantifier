@@ -24,6 +24,15 @@ Thumbs.db
 *.ndpi
 *.scn
 *.mrxs
+*.tif
+*.tiff
+*.avs
+*.dcm
+*.vms
+*.vmu
+*.svslide
+*.bif
+*.zip
 *_analysis.xlsx
 *_summary.xlsx
 *_excluded_tiles.xlsx
@@ -31,3 +40,4 @@ Thumbs.db
 *_histograms_*.npz
 *_overview.png
 *_histo*.png
+Markdown2PDF.py

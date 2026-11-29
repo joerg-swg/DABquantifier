@@ -1,18 +1,40 @@
 # DABquantifier
 
-Quantification of DAB immunohistochemistry in whole-slide images.
+Software for quantification of DAB immunohistochemistry in whole-slide H-DAB Images, available for Windows or macOS.
 
-DABquantifier measures the fraction of DAB-positive tissue in whole-slide
-images. It separates the DAB stain from the counterstain by colour
-deconvolution, applies a grey-value threshold to each channel, and reports the
-DAB-positive area as a percentage of the tissue area.
+DABquantifier measures the fraction of DAB-positive tissue in whole-slide Haematoxylin and DAB-stained images. It separates the DAB stain by colour deconvolution after Ruifrok & Johnston, applies a user-defined threshold and reports the
+DAB-positive area as a percentage of the tissue area. Attention: The software does not work well for images stained additionally with Eosin.
 
-Whole-slide images are too large to process in one piece, so the slide is cut
-into square **tiles** that are analysed one at a time. Every tile is classified
-as a **central tile** (fully covered by tissue) or an **edge tile** (partly
+**Color deconvolution** is realized via Haematoxylin and DAB reference vectors after
+Ruifrok & Johnston, each normalised to unit length, with the third vector as
+their normalised cross product and a white reference of 255 in every channel:
+
+| Stain | Published (Ruifrok & Johnston) | Norm | Normalised to unit length |
+|---|---|---:|---|
+| Haematoxylin | 0.65, 0.70, 0.29 | 0.99830 | 0.6511078, 0.7011930, 0.2904943 |
+| DAB | 0.27, 0.57, 0.78 | 1.00310 | 0.2691669, 0.5682412, 0.7775932 |
+| Residual (H × DAB) | — | 0.60055 | 0.6330435, −0.7128599, 0.3018056 |
+
+These are the vectors of QuPath's "H-DAB default", so results are directly comparable 
+between the two programs. Note that the published Ruifrok values are rounded 
+unit vectors — their norms are 0.998 to 1.003 — so omitting the normalisation shifts the 
+DAB channel by up to 0.3 %.
+
+For convenience, **the user can define a grey-value threshold** (from 0-255), which is afterwards translated into the corresponding OD value to set the threshold of the color-deconvolved image for DAB quantification. The grey value is defined as the luminance-weighted grey value of a pure-DAB
+reconstruction at that optical density. It is a label on the optical-density
+scale, not a brightness threshold on the image — unlike the tissue threshold described below.
+Examples: 173 corresponds to OD 0.32904, 190 to OD 0.24861. One grey level is
+about 0.005 OD in this range.
+
+**Tissue area** is calculated by applying a user-defined grey-value threshold to the unweighted channel mean of the image itself.
+
+Whole-slide images are too large to process in one piece, so **the slide is cut
+into square tiles** that are analysed one at a time. Every tile is classified
+as a central tile (fully covered by tissue) or an edge tile (partly
 background). Two different methods are available for distinguishing both types.
 Both types are reported, but the central-tile value is usually the more
 robust number, because tissue edges are more prone to staining artefacts.
+
 
 Supported formats are Zeiss **CZI** (via `aicspylibczi`) and everything
 **OpenSlide** reads — `.scn`, `.ndpi`, `.svs`, `.mrxs`, `.tif`, `.dcm` and
@@ -40,23 +62,61 @@ similar.
 
 ## Getting started
 
-Download the release **archive** from the releases page, unpack it anywhere, go to the subfolder `DABquantifier` and run `DABquantifier.exe`; no installation is required. On first start, a
-notice with the licence and the disclaimer appears once per user and version.
+Download the release **archive** for your platform from the releases page and
+unpack it anywhere. No installation is required. Keep the unpacked folder
+together: the program needs the licence files next to it, because the GPL
+requires them to accompany the software.
+
+At the first start, a notice with the licence and the disclaimer appears. This
+can be deactivated for the next start.
 
 Results are always written **next to the image files**, so keep each experiment
-in its own directory. Please note that windows has a maximum acceptable pathlength of 256 characters. You will be notified if your chosen path is too long. Please use a parent directory in this case.
+in its own directory.
+
+### Windows
+
+Go to the subfolder `DABquantifier` and run `DABquantifier.exe`. On first start,
+Windows protection will show a warning. Click first on "More info" and then on
+"Run anyway".
+
+![Windows_protection](Windows_protection.png)
+
+Please note that Windows has a maximum acceptable pathlength of 260 characters.
+You will be notified if your chosen path is too long. Please use a parent
+directory in this case.
+
+### macOS
+
+The macOS archive is built for **Apple Silicon (arm64)** and requires **macOS
+12.1 (Monterey) or later; tested on macOS 27**. It does not run on Intel Macs; on those, run
+DABquantifier from source instead.
+
+Open the unpacked folder and start `DABquantifier.app`. The application is not
+notarized by Apple, so the first start needs one extra step:
+
+1. **Control-click** (or right-click) `DABquantifier.app` and choose **Open**.
+2. Confirm **Open** in the dialog that appears.
+
+If macOS refuses anyway, open **System Settings → Privacy & Security**, scroll
+to the security section and click **Open Anyway** next to the message about
+DABquantifier. Either way this is needed only once — afterwards the app starts
+by double-click like any other.
 
 To run from source instead, see [Running from source](#running-from-source).
 
 ---
 
 # Manual
+Overview of GUI functions (Windows):
+![graphical_readme](./graphical_readme.png)
 
+Overview of GUI functions (macOS):
+![graphical_readme_mac](./graphical_readme_mac.png)
 
 ## 1 · Image type and directory
 
 **Choose image type (file extension)** — choose the image file type here,
-either `czi` or `Other Type` (enter the file extension **without the dot** into
+either `czi` or `Other Type` (for "Other Type", enter the file extension **without the dot** into
 the field, e.g. `svs`). This choice determines which reader is used, so set it
 first.
 
@@ -73,21 +133,21 @@ Recommended workflow:
 3. Set **acc. error (%)** — the maximum percentage of DAB-positive pixels you
    are willing to accept within control tissue.
 4. *Optional:* define a ROI for each control image in section 4. If you intend
-   to analyse only central tiles later, it is recommended to place these ROIs
-   so that they cover central tissue areas only. Try also to keep artefacts
+   to analyse only central tiles later, it is recommended to define ROIs
+    that cover central tissue areas only. Try also to keep artefacts
    that you want to exclude later out of the ROI.
-5. Set **dab threshold start value** — usually between 185 and 200.
+5. Set **dab threshold start value** — usually between 165 and 200.
 6. Press **start loop to determine DAB threshold**.
 
 The loop raises the threshold step by step and measures the DAB-positive
-percentage in every control image and scene at each step. As soon as the worst
+percentage in every control image (and scene for CZI images) at each step. As soon as the worst
 image exceeds the accepted error, the search stops and backs off to the last
 safe value. That value appears in **dab threshold final value** and is written
 into the *DAB thres* parameter below, so all subsequent analyses use it.
 
 ## 3 · Analysis parameters
 
-These apply to the precheck, the tile analysis and the batch runs alike.
+These apply to the precheck, the tile analysis and the batch runs alike. Parameters can be saved upon software exit via a json file within the current image directory.
 
 | Parameter | Meaning |
 |---|---|
@@ -96,13 +156,15 @@ These apply to the precheck, the tile analysis and the batch runs alike.
 | **Limit factor** | see the note below |
 | **Scale factor (pre)** | downscaling applied by the *precheck* and *exclude tiles* functions |
 | **Scene index** | only relevant for CZI images that contain more than one scene |
-| **Tile size** | edge length of the analysed tiles in pixels. The default of 2000 means 2000 × 2000 px tiles; keep it between 500 and 4000. |
-| **Figure scale** | downscaling of the final overview figure. 0.2 works well for most images; automatically reduced for large ones. Affects the figures only, never the measured values. |
-| **Min cell size** | objects with fewer connected pixels than this are not counted as DAB positive |
-| **Min tissue size** | objects with fewer connected pixels than this are not counted as tissue positive |
+| **Tile size** | edge length of the analysed tiles in pixels. The default of 500 means 500 × 500 px tiles; keep it between 250 and 2000. |
+| **Figure scale** | downscaling of the final overview figure. 0.2 works well for most images. For very large slides the value is reduced automatically so that the mosaic stays below about 4·10⁸ pixels, unless that would shrink a tile below four pixels in the mosaic. Affects the figures only, never the measured values. |
+| **Min cell size** | objects consisting of this many connected pixels or fewer are not counted as DAB positive |
+| **Min tissue size** | objects consisting of this many connected pixels or fewer are not counted as tissue positive |
 | **Edge ratio** | see the note below |
 | **Edge definition** | `corner` applies the corner rule below. `ratio` instead uses *edge ratio* as the minimum fraction of tissue-**negative** pixels that makes a tile an edge tile. |
 | **Overlay color** | colour used for the DAB and tissue mask overlays |
+| **Save indiv. fig.** | Saves each subfigure of the overview figure at mosaic resolution |
+| **ignore black** | Converts totally black pixels (RGB = 0,0,0) into white pixels (RGB = 255,255,255). May be useful if unscanned regions are converted to total black by scanner settings. These regions would then be falsely considered as tissue. Total black pixels within tissue regions are unfrequent. Activating this box therefore affects quantification only marginally. |
 
 **Note: how edge tiles are detected in `corner` mode.** *Edge ratio* sets the
 size of the four corner windows that are inspected: 0.05 means each window
@@ -131,14 +193,15 @@ values in by hand.
 **start precheck** — a fast analysis of the image as a whole (not tile by tile)
 after downscaling with *scale factor (pre)*. Use it to check that the two
 thresholds separate what you want them to separate, before committing to the
-full-resolution run.
+full-resolution run. Downscaled image is saved separately (useful for fast downscaling of multiple images).
+
 
 **start tile analysis** — the high-resolution, tile-wise analysis with no
 downscaling. It can run sequentially (`seq`) or in parallel (`par`) via
 multiprocessing; in `par` mode the tiles are distributed over *n* workers,
 where *n* is the number of CPU cores minus one. Both modes produce identical
 numbers. `seq` mode may be beneficial if other tasks are performed
-simultaneously on the same computer.
+simultaneously on the same Computer, but `par` mode is much faster.
 
 **exclude tiles** — select tiles with artefacts (folds, bubbles, pen marks,
 torn tissue) interactively. **A preceding tile analysis is required for this
@@ -166,7 +229,7 @@ listed entry, again selectable as `seq` or `par`.
 
 ## 6 · Histograms and summary
 
-**load npz-file & save as png-file** — every tile analysis stores the per-tile
+**load npz-file & save tile-specific histogram figure** — every tile analysis stores the per-tile
 grey-value histograms in compact `.npz` files. This button renders one of them
 as a grid of small histograms, one per tile, with the threshold drawn in and
 edge tiles marked in red, and saves it as a PNG. Useful for understanding why a
@@ -176,7 +239,7 @@ particular tile behaved unexpectedly, without repeating the analysis.
 the image directory and writes a summary file in which each image is
 represented by a single row. The DAB-positive and tissue-positive pixels of the
 individual tiles are summed up, both with and without the excluded tiles. For
-CZI, a second file additionally averages the scenes of each slide.
+CZI, a second file additionally averages the scenes of each slide. Please note that this requires the original images being present within the same folder.
 
 ## 7 · Generate whole and close-up images for representative images
 
@@ -186,20 +249,22 @@ resolution with and without the mask overlays. Each panel is saved separately,
 with and without scale bar and rectangle, so you can assemble your own layout.
 
 A summary file from section 6 is required — it is screened to pick the
-representative image.
+representative image. Furthermore, the original images are also required to be present within the same folder.
 
-| Control | Meaning |
+| Parameter| Meaning |
 |---|---|
 | **file_value** | whether the image with the `min`, `max` or `median` DAB-positive percentage is selected. `special_xlsx` lets you pick one analysis file by hand instead. |
 | **window value** | whether the close-up with the `min`, `max` or `mean` DAB-positive percentage within that image is selected |
+| **top left tile** | tile number of the top left corner of the close-up window, taken from the tile grid in the overview figure. Overrides the window value selection; leave empty to use window value. The close-up extends w/h-close-up factor tiles to the right and downwards from this tile. |
 | **tile selection** | whether all tiles (`Total`) or only central tiles (`Central`) are considered for the selection |
 | **ignore exclude** | when active, excluded tiles are not considered for the selection |
 | **h-close-up factor** | how many tiles the close-up spans in height |
 | **w-close-up factor** | how many tiles the close-up spans in width |
 | **Scale bar whole (mm)** | length of the scale bar in the whole image, in mm |
 | **Scale bar closeup (um)** | length of the scale bar in the close-up, in µm |
+| **Scale bar color** | choose color of scale bar and rectangle (black or white) |
 | **scale factor whole** | scale factor for the whole image |
-| **scale factor closeup** | scale factor for the closeup image |
+| **scale factor closeup** | scale factor for the closeup image. Keep this at 1 whenever the mask overlays have to match the analysis: *min cell size* and *min tissue size* are defined in full-resolution pixels and are not applied to a downscaled close-up. A warning is shown if a smaller value is used. |
 | **close_up** | starts generating the images |
 
 ## 8 · Footer
@@ -219,16 +284,17 @@ All files are written next to the images. `<name>` is the image file name; the
 | File | Produced by | Content |
 |---|---|---|
 | `<name>_sc1_roi.json` | set ROI | the stored region of interest |
-| `<name>_PRE_sc1_overview.png` | precheck | downscaled RGB, tissue mask, DAB mask and overlays |
-| `<name>_PRE_sc1_histo.png` | precheck | grey-value histograms with the thresholds |
+| `<name>_PRE_sc1_overview.png` | precheck | downscaled RGB, tissue mask, DAB mask and overlays. Please note that files other than CZI contain additionally the pyramidal layer (e.g., level4) in the filename |
+| `<name>_PRE_sc1_histo.png` | precheck | grey-value histograms with the thresholds. Please note that files other than CZI contain additionally the pyramidal layer  (e.g., level4) in the filename |
+| `<name>_PRE_sc1.xlsx` | precheck | sheet *Info*: all settings and totals. Please note that files other than CZI contain additionally the pyramidal layer  (e.g., level4) in the filename |
 | `<name>_sc1_overview.png` | tile analysis | full mosaic with tile grid, masks and overlays, axes in original pixels |
-| `<name>_sc1_histoSum.png` | tile analysis | summed histograms of all central tiles |
+| `<name>_sc1_histoSum.png` | tile analysis | summed histograms (DAB and tissue) of both central and all tiles |
 | `<name>_sc1_analysis.xlsx` | tile analysis | sheet *Info*: all settings and totals · sheet *Data*: one row per tile |
 | `<name>_sc1_histograms_tissue.npz`<br>`<name>_sc1_histograms_dab.npz` | tile analysis | per-tile histograms for later inspection |
 | `<name>_sc1_excluded_tiles.xlsx` | exclude tiles | the tile numbers you marked |
-| `<timestamp>_<type>_summary.xlsx` | summarize | one row per image and scene |
-| `<timestamp>_czi_summary_mean_over_scenes.xlsx` | summarize | scenes averaged per slide (CZI only) |
-| `<date>_<name>_sc1_<file>_<window>/` | close_up | the nine PNGs of the whole image and the close-up |
+| `<timestamp>_<type>_summary.xlsx` | summarize | one row per image (and scene for CZI Images) |
+| `<timestamp>_czi_summary_mean_over_scenes.xlsx` | summarize | scenes averaged per slide (for CZI images only) |
+| `<date>_<name>_sc1_<file>_<window>/` | close_up | the nine PNGs of the whole image and the close-up (`window` depicts either `window value` or the `top left tile`)| 
 
 In the *Data* sheet, `x-position` / `y-position` are relative to the ROI, while
 `x-position (original pixel)` / `y-position (original pixel)` are absolute
@@ -238,28 +304,41 @@ figures.
 ## Practical notes
 
 **Suggested order of work.**  
-→ Copy control images to a separate folder
-→ Set the image type
-→ Set directory to control images
-→ Optional: Load individual controls and define ROIs for each of them to exclude edge area or area with artefacts
-→ determine the DAB threshold on the controls 
-→ check the settings on controls with *precheck* (batch or single), adjust settings if necessary 
-→ check also the tissue selection and adjust the tissue threshold if required. **Note**: The excel-file from *precheck* also provides Otsu and Valley-thresholds. You may use those for tissue-thresholds.
-→ if results are satisfying, run *tile analysis* on the control image with the highest DAB-positive pixel percentage (should be close to the accepted error) according to the precheck result and inspect the overview 
-→ if results are satisfying, run batch *tile analysis* on the remaining controls. Please note that this is time-consuming - you may want to adjust your power saving settings on your computer. Confirm that DAB-positive pixel percentage is below the accepted error and inspect the results
-→ if results are satisfying, set directory to sample images
-→ run *precheck* in batch mode on all sample images with the same settings as for the controls and inspect the results
-→ if results are satisfying, run *tile analysis* on one sample image and inspect the results
-→ if results are satisfying, run *tile analysis* in batch mode on all sample images. Please note that this is time-consuming - you may want to adjust your power saving settings on your computer. 
-→ Use *summarize* to summarize your data into a single excel-file and plot your data
-→ Use *close_up* to generate publication ready figures.
+→ Copy control images to a separate folder  
+→ Set the image type  
+→ Set directory to control images  
+→ Optional: Load individual controls and define ROIs for each of them to exclude edge area or area with artefacts  
+→ determine the DAB threshold on the controls  
+→ check the settings on controls with *precheck* (batch or single), adjust settings if necessary  
+→ check also the tissue selection and adjust the tissue threshold if required. **Note**: The excel-file from *precheck* also provides Otsu and Valley-thresholds. You may use those for tissue-thresholds.  
+→ if results are satisfying, run *tile analysis* on the control image with the highest DAB-positive pixel percentage (should be close to the accepted error) according to the precheck result and inspect the overview  
+→ if results are satisfying, run batch *tile analysis* on the remaining controls. Please note that this is time-consuming - you may want to adjust your power saving settings on your computer  
+→ Confirm that DAB-positive pixel percentage is below the accepted error and inspect the results   
+→ if results are satisfying, set directory to sample images  
+→ run *precheck* in batch mode on all sample images with the same settings as for the controls and inspect the results  
+→ if results are satisfying, run *tile analysis* on one sample image and inspect the results  
+→ if results are satisfying, run *tile analysis* in batch mode on all sample images. Please note that this is time-consuming - you may want to adjust your power saving settings on your Computer  
+→ Use *summarize* to summarize your data into a single excel-file and plot your data  
+→ Use *close_up* to generate publication ready figures  
+
+**Tile overlap.** An object lying across a tile boundary would be judged
+separately in each tile and could fall below *min cell size* or *min tissue
+size* in both, so it would be dropped although it is large enough. Every tile
+is therefore read with an overlap wide enough to hold a threshold-sized object,
+the size filter is applied to the enlarged field, and only the core of the tile
+is counted. Measured values are therefore independent of the chosen tile size.
+The overlap actually used is recorded in the *Info* sheet as `Tile overlap for
+size filter`; it is 0 for the downscaled *precheck*, which is not tiled. The
+close-up figures use the same mechanism, provided *scale factor closeup* is 1.
 
 **Memory.** Whole-slide analysis is memory-hungry. If the program reports "not
 enough memory", reduce *figure scale* or restrict the analysis to a reduced region by *setROI*.
 
 **Reproducibility.** Every `_analysis.xlsx` records the complete parameter set
-in its *Info* sheet, including thresholds, tile size, ROI and program version.
-Keep those files with your data.
+in its *Info* sheet, including thresholds, tile size, tile overlap for size filter, ROI, deconvolution basis and software version.
+Keep those files with your data. Check the `Skipped tiles` entry in the Info sheet. Tiles that failed to
+process are excluded from all totals; a value other than 0 means the reported
+percentages are computed over a subset of the slide.
 
 ---
 
@@ -294,10 +373,10 @@ not possible while this dependency is in use.
 
 ### Third-party components
 
-The released Windows executable is a [PyInstaller](https://pyinstaller.org/)
-bundle. It therefore redistributes the CPython interpreter, Tcl/Tk and every
+The released Windows and macOS executables are [PyInstaller](https://pyinstaller.org/)
+bundles. They therefore redistribute the CPython interpreter, Tcl/Tk and every
 Python package DABquantifier depends on — directly (aicspylibczi, OpenSlide,
-NumPy, pandas, scikit-image, Matplotlib, matplotlib-scalebar, Pillow, tqdm,
+NumPy, pandas, scikit-image, Matplotlib, matplotlib-scalebar, Pillow,
 openpyxl) and transitively (SciPy, tifffile, fontTools and roughly a dozen
 more). All of these are licensed under terms compatible with the
 GPL-3.0-or-later.
@@ -308,7 +387,7 @@ Two documents describe this:
   which licence applies to each component and why it is compatible with the
   GPL.
 - **`licenses/INVENTORY.md`** inside each release archive — the record:
-  every component actually bundled in that specific build, with version and
+  every component declared as a dependency of that build, with version and
   licence, generated automatically at build time. The unmodified licence
   texts sit in the same `licenses/` directory.
 
@@ -333,27 +412,59 @@ file and the build instructions — is published at:
 
 
 
-### Downloads
+## Downloads
 
-Please download the release **archive**, not a bare `.exe`. The archive
-contains the executable together with the licence texts that the GPL requires
-to accompany the program:
+Please download the release **archive**, not a bare `.exe` or `.app`. The
+archive contains the executable together with the licence texts that the GPL
+requires to accompany the program:
 
 ```
 DABquantifier-<version>-win64.zip
-├── DABquantifier
-    ├── _internal
-    └── DABquantifier.exe
+├── DABquantifier/
+│   ├── _internal/
+│   └── DABquantifier.exe
+├── graphical_readme.png
+├── graphical_readme_mac.png
+├── Windows_protection.png
 ├── LICENSE
-├── THIRD-PARTY-LICENSES.md
 ├── README.md
+├── README.pdf
+├── THIRD-PARTY-LICENSES.md
+├── THIRD-PARTY-LICENSES.pdf
+├── DABquantifier.spec
 └── licenses/
     ├── INVENTORY.md
     └── <one directory per bundled component>
 ```
 
-### Running from source
+```
+DABquantifier-<version>-macos-arm64.zip
+├── DABquantifier.app/
+│   └── Contents/
+│       ├── MacOS/            the executable
+│       ├── Frameworks/       bundled libraries
+│       ├── Resources/
+│       ├── Info.plist
+│       └── _CodeSignature/
+├── graphical_readme_mac.png
+├── LICENSE
+├── README.md
+├── README.pdf
+├── THIRD-PARTY-LICENSES.md
+├── THIRD-PARTY-LICENSES.pdf
+├── DABquantifier.spec
+└── licenses/
+    ├── INVENTORY.md
+    └── <one directory per bundled component>
+```
 
+The macOS archive is built for Apple Silicon (arm64). The app bundle contains
+symbolic links, so unpack it with the Finder or with `ditto -x -k`; tools that
+dereference symbolic links produce a bundle that does not start.
+
+## Running from source
+You can also run DABquantifier from source using a clean virtual python environment.
+First install git (downloads available from [https://git-scm.com/downloads](https://git-scm.com/downloads)). Next, open a command line and enter the following commands line by line:
 ```
 git clone https://github.com/joerg-swg/DABquantifier
 cd DABquantifier
@@ -364,18 +475,21 @@ pip install -r requirements.txt
 python DABquantifier.py
 ```
 
-Python 3.10 or newer. On Debian/Ubuntu, tkinter has to be installed separately:
+Python 3.11 or newer. On Debian/Ubuntu, tkinter has to be installed separately:
 `sudo apt install python3-tk`.
 
-`requirements.txt` pins **scikit-image ≥ 0.26** — earlier versions lack the
+`requirements.txt` requires **scikit-image ≥ 0.26** — earlier versions lack the
 `max_size` argument of `remove_small_objects` and the analysis will not run —
-and **Pillow ≥ 10.1**, which is needed to scale the fallback font used for the
+and **Pillow ≥ 11.3**, which is needed to scale the fallback font used for the
 tile numbers.
 
-We also provide a requirements-lock.txt file that contains the locked requirements out of which this release has been built.
-We also provide a requirements-dev.txt for the tools needed to build the Windows release.
+We also provide `requirements-lock.txt` and `requirements-lock_mac.txt`, which
+pin the exact versions the Windows and macOS releases were built from, and
+`requirements-dev.txt` / `requirements-dev_mac.txt` with the tools needed to
+build them. Install a lock file instead of `requirements.txt` to reproduce a
+release environment exactly.
 
-### Contributing
+## Contributing
 
 By contributing to DABquantifier you agree that your contribution is licensed
 under the GPL-3.0-or-later. Please add an `SPDX-FileCopyrightText` line for
@@ -385,7 +499,7 @@ yourself to any file you create, and keep the existing licence headers intact.
 
 If DABquantifier contributes to work you publish, please cite it:
 
-> [Computer software]. <https://github.com/joerg-swg/DABquantifier>
+> Schweiggert J, Schweiggert F (2026) DABquantifier [Computer software]. <https://github.com/joerg-swg/DABquantifier>
 
 The Paper-ID will follow after publication.
 
