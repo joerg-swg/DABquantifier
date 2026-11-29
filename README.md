@@ -1,6 +1,84 @@
 # DABquantifier
 
-Software for quantification of DAB immunohistochemistry in whole-slide H-DAB Images, available for Windows or macOS.
+Software for quantification of DAB immunohistochemistry in whole-slide H-DAB images, available for Windows or macOS.
+
+## Getting started
+
+### Download
+
+1. Open the [releases page](https://github.com/joerg-swg/DABquantifier/releases).
+2. Under **Assets**, download the archive for your system:
+   - Windows 10 or 11: `DABquantifier-<version>-win64.zip`
+   - macOS 12.1 or later, Apple Silicon: `DABquantifier-<version>-macos-arm64.zip`
+3. Unpack the archive and open the unpacked folder:
+   - **Windows:** right-click the file and choose **Extract All…**. Do not start
+     the program from inside the ZIP. Windows displays a ZIP file like a folder,
+     but the program runs only after it has been extracted.
+   - **macOS:** double-click the file in the Finder. Do not use a tool that
+     follows symbolic links — the app bundle would not start.
+
+No installation is required and no Python installation is needed. Keep the
+unpacked folder together: the program needs the licence files next to it,
+because the GPL requires them to accompany the software.
+
+At the first start, a notice with the licence and the disclaimer appears. This
+can be deactivated for the next start.
+
+Results are always written **next to the image files**, so keep each experiment
+in its own directory.
+
+### Windows
+
+Go to the subfolder `DABquantifier` and run `DABquantifier.exe`. On first start,
+Windows protection will show a warning. Click first on "More info" and then on
+"Run anyway".
+
+![Windows_protection](Windows_protection.png)
+
+Please note that Windows has a maximum acceptable pathlength of 260 characters.
+You will be notified if your chosen path is too long. Please use a parent
+directory in this case.
+
+### macOS
+
+The macOS archive is built for **Apple Silicon (arm64)** and requires **macOS
+12.1 (Monterey) or later; tested on macOS 27**. It does not run on Intel Macs; on those, run
+DABquantifier from source instead.
+
+Open the unpacked folder and start `DABquantifier.app`. The application is not
+notarized by Apple, so the first start needs one extra step:
+
+1. **Control-click** (or right-click) `DABquantifier.app` and choose **Open**.
+2. Confirm **Open** in the dialog that appears.
+
+If macOS refuses anyway, open **System Settings → Privacy & Security**, scroll
+to the security section and click **Open Anyway** next to the message about
+DABquantifier. Either way this is needed only once — afterwards the app starts
+by double-click like any other.
+
+To run from source instead, see [Running from source](#running-from-source).
+
+---
+
+## Intended use
+
+> **FOR RESEARCH USE ONLY.**
+> DABquantifier is a research tool for the quantification of DAB
+> immunohistochemistry signals in whole-slide images. **It is not a medical
+> device and is not intended, and must not be used, for clinical diagnosis,
+> for guiding patient treatment, or for any other diagnostic procedure.**
+> It has **not** been validated, certified or approved under Regulation (EU)
+> 2017/745 (MDR), Regulation (EU) 2017/746 (IVDR), by the FDA, or by any other
+> regulatory body. Any results produced by this software must be reviewed and
+> interpreted by a qualified researcher, and any use is at the user's own risk.
+>
+> **Any liability is excluded.** To the extent that such an exclusion is not
+> permitted by applicable law, liability is limited to the maximum extent that
+> applicable law does permit.
+
+---
+
+## How it works
 
 DABquantifier measures the fraction of DAB-positive tissue in whole-slide Haematoxylin and DAB-stained images. It separates the DAB stain by colour deconvolution after Ruifrok & Johnston, applies a user-defined threshold and reports the
 DAB-positive area as a percentage of the tissue area. Attention: The software does not work well for images stained additionally with Eosin.
@@ -42,70 +120,6 @@ similar.
 
 ---
 
-## Intended use
-
-> **FOR RESEARCH USE ONLY.**
-> DABquantifier is a research tool for the quantification of DAB
-> immunohistochemistry signals in whole-slide images. **It is not a medical
-> device and is not intended, and must not be used, for clinical diagnosis,
-> for guiding patient treatment, or for any other diagnostic procedure.**
-> It has **not** been validated, certified or approved under Regulation (EU)
-> 2017/745 (MDR), Regulation (EU) 2017/746 (IVDR), by the FDA, or by any other
-> regulatory body. Any results produced by this software must be reviewed and
-> interpreted by a qualified researcher, and any use is at the user's own risk.
->
-> **Any liability is excluded.** To the extent that such an exclusion is not
-> permitted by applicable law, liability is limited to the maximum extent that
-> applicable law does permit.
-
----
-
-## Getting started
-
-Download the release **archive** for your platform from the releases page and
-unpack it anywhere. No installation is required. Keep the unpacked folder
-together: the program needs the licence files next to it, because the GPL
-requires them to accompany the software.
-
-At the first start, a notice with the licence and the disclaimer appears. This
-can be deactivated for the next start.
-
-Results are always written **next to the image files**, so keep each experiment
-in its own directory.
-
-### Windows
-
-Go to the subfolder `DABquantifier` and run `DABquantifier.exe`. On first start,
-Windows protection will show a warning. Click first on "More info" and then on
-"Run anyway".
-
-![Windows_protection](Windows_protection.png)
-
-Please note that Windows has a maximum acceptable pathlength of 260 characters.
-You will be notified if your chosen path is too long. Please use a parent
-directory in this case.
-
-### macOS
-
-The macOS archive is built for **Apple Silicon (arm64)** and requires **macOS
-12.1 (Monterey) or later; tested on macOS 27**. It does not run on Intel Macs; on those, run
-DABquantifier from source instead.
-
-Open the unpacked folder and start `DABquantifier.app`. The application is not
-notarized by Apple, so the first start needs one extra step:
-
-1. **Control-click** (or right-click) `DABquantifier.app` and choose **Open**.
-2. Confirm **Open** in the dialog that appears.
-
-If macOS refuses anyway, open **System Settings → Privacy & Security**, scroll
-to the security section and click **Open Anyway** next to the message about
-DABquantifier. Either way this is needed only once — afterwards the app starts
-by double-click like any other.
-
-To run from source instead, see [Running from source](#running-from-source).
-
----
-
 # Manual
 Overview of GUI functions (Windows):
 ![graphical_readme](./graphical_readme.png)
@@ -134,7 +148,7 @@ Recommended workflow:
    are willing to accept within control tissue.
 4. *Optional:* define a ROI for each control image in section 4. If you intend
    to analyse only central tiles later, it is recommended to define ROIs
-    that cover central tissue areas only. Try also to keep artefacts
+   that cover central tissue areas only. Try also to keep artefacts
    that you want to exclude later out of the ROI.
 5. Set **dab threshold start value** — usually between 165 and 200.
 6. Press **start loop to determine DAB threshold**.
@@ -201,7 +215,7 @@ downscaling. It can run sequentially (`seq`) or in parallel (`par`) via
 multiprocessing; in `par` mode the tiles are distributed over *n* workers,
 where *n* is the number of CPU cores minus one. Both modes produce identical
 numbers. `seq` mode may be beneficial if other tasks are performed
-simultaneously on the same Computer, but `par` mode is much faster.
+simultaneously on the same computer, but `par` mode is much faster.
 
 **exclude tiles** — select tiles with artefacts (folds, bubbles, pen marks,
 torn tissue) interactively. **A preceding tile analysis is required for this
@@ -292,7 +306,7 @@ All files are written next to the images. `<name>` is the image file name; the
 | `<name>_sc1_analysis.xlsx` | tile analysis | sheet *Info*: all settings and totals · sheet *Data*: one row per tile |
 | `<name>_sc1_histograms_tissue.npz`<br>`<name>_sc1_histograms_dab.npz` | tile analysis | per-tile histograms for later inspection |
 | `<name>_sc1_excluded_tiles.xlsx` | exclude tiles | the tile numbers you marked |
-| `<timestamp>_<type>_summary.xlsx` | summarize | one row per image (and scene for CZI Images) |
+| `<timestamp>_<type>_summary.xlsx` | summarize | one row per image (and scene for CZI images) |
 | `<timestamp>_czi_summary_mean_over_scenes.xlsx` | summarize | scenes averaged per slide (for CZI images only) |
 | `<date>_<name>_sc1_<file>_<window>/` | close_up | the nine PNGs of the whole image and the close-up (`window` depicts either `window value` or the `top left tile`)| 
 
@@ -317,7 +331,7 @@ figures.
 → if results are satisfying, set directory to sample images  
 → run *precheck* in batch mode on all sample images with the same settings as for the controls and inspect the results  
 → if results are satisfying, run *tile analysis* on one sample image and inspect the results  
-→ if results are satisfying, run *tile analysis* in batch mode on all sample images. Please note that this is time-consuming - you may want to adjust your power saving settings on your Computer  
+→ if results are satisfying, run *tile analysis* in batch mode on all sample images. Please note that this is time-consuming - you may want to adjust your power saving settings on your computer  
 → Use *summarize* to summarize your data into a single excel-file and plot your data  
 → Use *close_up* to generate publication ready figures  
 
@@ -350,7 +364,7 @@ any later version** as published by the Free Software Foundation.
 
 DABquantifier is distributed in the hope that it will be useful, but **WITHOUT
 ANY WARRANTY**; without even the implied warranty of MERCHANTABILITY or FITNESS
-FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE) for
+FOR A PARTICULAR PURPOSE. See the [GNU General Public License](https://github.com/joerg-swg/DABquantifier/blob/main/LICENSE) for
 more details.
 
 You should have received a copy of the GNU General Public License along with
@@ -383,7 +397,7 @@ GPL-3.0-or-later.
 
 Two documents describe this:
 
-- **[THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md)** — the reasoning:
+- **[THIRD-PARTY-LICENSES.md](https://github.com/joerg-swg/DABquantifier/blob/main/THIRD-PARTY-LICENSES.md)** — the reasoning:
   which licence applies to each component and why it is compatible with the
   GPL.
 - **`licenses/INVENTORY.md`** inside each release archive — the record:
@@ -412,7 +426,7 @@ file and the build instructions — is published at:
 
 
 
-## Downloads
+## What is in the archive
 
 Please download the release **archive**, not a bare `.exe` or `.app`. The
 archive contains the executable together with the licence texts that the GPL
@@ -482,8 +496,9 @@ Python 3.11 or newer. On Debian/Ubuntu, tkinter has to be installed separately:
 
 `requirements.txt` requires **scikit-image ≥ 0.26** — earlier versions lack the
 `max_size` argument of `remove_small_objects` and the analysis will not run —
-and **Pillow ≥ 11.3**, which is needed to scale the fallback font used for the
-tile numbers.
+and pins **Pillow ≥ 12.1.1**, the version the releases were built with. The
+functional minimum for Pillow is 11.3, which first allows the fallback font
+used for the tile numbers to be scaled.
 
 We also provide `requirements-lock.txt` and `requirements-lock_mac.txt`, which
 pin the exact versions the Windows and macOS releases were built from, and
@@ -503,7 +518,7 @@ If DABquantifier contributes to work you publish, please cite it:
 
 > Schweiggert J, Schweiggert F (2026) DABquantifier [Computer software]. <https://github.com/joerg-swg/DABquantifier>
 
-The Paper-ID will follow after publication.
+A reference to the paper will be added after publication.
 
 
 ## Disclaimer

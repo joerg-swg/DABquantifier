@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: DABquantifier
+abstract: >-
+  A graphical application for quantifying the DAB-positive area in whole-slide
+  images of DAB-stained (H-DAB) tissue sections. Reads CZI via aicspylibczi and
+  all other whole-slide formats via OpenSlide.
+type: software
+authors:
+  - family-names: Schweiggert
+    given-names: Jörg
+    email: joerg.schweiggert@gmail.com
+    affiliation: AaviGen GmbH
+    https://orcid.org/0000-0002-1272-3762
+  - family-names: Schweiggert
+    given-names: Franz
+    email: franz.schweiggert@uni-ulm.de
+    affiliation: Universität Ulm
+version: "1.5"
+date-released: "2026-11-29"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/joerg-swg/DABquantifier"
+url: "https://github.com/joerg-swg/DABquantifier"
+keywords:
+  - immunohistochemistry
+  - DAB
+  - whole-slide imaging
+  - digital pathology
+  - image analysis
+  - histology
