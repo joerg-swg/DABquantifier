@@ -431,7 +431,7 @@ DABquantifier-<version>-win64.zip
 ├── README.pdf
 ├── THIRD-PARTY-LICENSES.md
 ├── THIRD-PARTY-LICENSES.pdf
-├── DABquantifier.spec
+├── DABquantifier_win.spec
 └── licenses/
     ├── INVENTORY.md
     └── <one directory per bundled component>
@@ -446,13 +446,15 @@ DABquantifier-<version>-macos-arm64.zip
 │       ├── Resources/
 │       ├── Info.plist
 │       └── _CodeSignature/
+├── graphical_readme.png
 ├── graphical_readme_mac.png
+├── Windows_protection.png
 ├── LICENSE
 ├── README.md
 ├── README.pdf
 ├── THIRD-PARTY-LICENSES.md
 ├── THIRD-PARTY-LICENSES.pdf
-├── DABquantifier.spec
+├── DABquantifier_mac.spec
 └── licenses/
     ├── INVENTORY.md
     └── <one directory per bundled component>
