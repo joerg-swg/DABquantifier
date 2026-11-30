@@ -2,6 +2,8 @@
 
 Software for quantification of DAB immunohistochemistry in whole-slide H-DAB images, available for Windows or macOS.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.1234567.svg)](https://doi.org/10.5281/zenodo.1234567)
+
 ## Getting started
 
 ### Download
@@ -516,7 +518,8 @@ yourself to any file you create, and keep the existing licence headers intact.
 
 If DABquantifier contributes to work you publish, please cite it:
 
-> Schweiggert J, Schweiggert F (2026) DABquantifier [Computer software]. <https://github.com/joerg-swg/DABquantifier>
+> Schweiggert J, Schweiggert F (2026) DABquantifier v1.5 [Computer software].
+> Zenodo. <https://doi.org/10.5281/zenodo.7654321>
 
 A reference to the paper will be added after publication.
 
