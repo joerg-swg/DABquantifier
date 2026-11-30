@@ -11,7 +11,7 @@ authors:
     given-names: Jörg
     email: joerg.schweiggert@gmail.com
     affiliation: AaviGen GmbH
-    https://orcid.org/0000-0002-1272-3762
+    orcid: "https://orcid.org/0000-0002-1272-3762"
   - family-names: Schweiggert
     given-names: Franz
     email: franz.schweiggert@uni-ulm.de
