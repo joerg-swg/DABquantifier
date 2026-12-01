@@ -108,6 +108,12 @@ This does not affect anyone else's rights: OpenSlide upstream remains available
 under the LGPL-2.1 from its own authors, and recipients who obtain OpenSlide
 from upstream are not bound by the choice made here.
 
+The election made here names GPL version 3. DABquantifier's own code remains
+available under `GPL-3.0-or-later`; a recipient who wishes to exercise that
+option under a later version of the GPL can obtain OpenSlide from upstream
+under the LGPL-2.1 and make the corresponding election for that version, as
+section 3 of the LGPL-2.1 permits.
+
 Section 2a sets out an independent basis on which these copies may be
 redistributed, which does not depend on the election made here.
 
