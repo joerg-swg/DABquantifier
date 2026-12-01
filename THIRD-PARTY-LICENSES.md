@@ -10,10 +10,11 @@ required at runtime, together with their licenses and the reason each is
 compatible with GPL-3.0-or-later.
 
 > **Note on the choice of licence.** DABquantifier links against
-> `aicspylibczi`, which wraps ZEISS `libCZI` and is licensed
+> `aicspylibczi`, which bundles ZEISS `libCZI` and is licensed
 > `GPL-3.0-or-later`. The GPL is therefore not a free choice on our part: any
 > distributed work that incorporates `aicspylibczi` must itself be distributed
-> under the GPL.
+> under the GPL. See §2b for the relationship between `aicspylibczi` and the
+> LGPL-licensed `libCZI` it contains.
 
 The complete, unmodified licence texts of all bundled components are included
 in the `licenses/` directory of the binary distribution. Where a component ships
@@ -28,9 +29,9 @@ project's `licenses-manual/` directory — see §1b.
 
 | Component | Licence (SPDX) | Compatible with GPL-3.0-or-later | Notes |
 |---|---|---|---|
-| [aicspylibczi](https://github.com/AllenCellModeling/aicspylibczi) | `GPL-3.0-or-later` | Yes — same licence | Bundles ZEISS `libCZI`; this is the component that requires DABquantifier to be GPL. |
-| [openslide-python](https://github.com/openslide/openslide-python) | `LGPL-2.1-only AND BSD-3-Clause AND MIT AND LicenseRef-Public-Domain` | Yes — see §2 | Used under the GPL option of LGPL-2.1 §3. |
-| [openslide-bin](https://github.com/openslide/openslide-bin) (native OpenSlide libraries) | `LGPL-2.1-only` plus bundled components, see §3 | Yes — see §2 and §3 | Ships the OpenSlide C library and its dependencies as binaries. |
+| [aicspylibczi](https://github.com/bioio-devs/aicspylibczi) | `GPL-3.0-or-later` | Yes — same licence | Statically links ZEISS `libCZI`; this is the component that requires DABquantifier to be GPL. See §2b. |
+| [openslide-python](https://github.com/openslide/openslide-python) | `LGPL-2.1-only AND BSD-3-Clause AND MIT AND LicenseRef-Public-Domain` | Yes — see §2 and §2a | Used under the GPL option of LGPL-2.1 §3; §2a sets out an independent basis under LGPL-2.1 §6. |
+| [openslide-bin](https://github.com/openslide/openslide-bin) (native OpenSlide libraries) | `LGPL-2.1-only` plus bundled components, see §3 | Yes — see §2, §2a and §3 | Ships the OpenSlide C library and its dependencies as binaries. |
 | [NumPy](https://numpy.org/) | `BSD-3-Clause` plus permissive licences of bundled third-party code, `see licenses/numpy/` | Yes — permissive | |
 | [pandas](https://pandas.pydata.org/) | `BSD-3-Clause` | Yes — permissive | |
 | [scikit-image](https://scikit-image.org/) (`skimage.color`, `skimage.morphology`, `skimage.transform`) | `BSD-3-Clause` | Yes — permissive | |
@@ -47,14 +48,19 @@ licences must ship with the binary. At the time of writing this includes
 `scipy`, `networkx`, `imageio`, `tifffile`, `lazy_loader`, `packaging`
 (via scikit-image); `contourpy`, `cycler`, `fonttools`, `kiwisolver`,
 `pyparsing`, `python-dateutil`, `six` (via matplotlib); `tzdata`
-(via pandas); `et_xmlfile` (via openpyxl); and `importlib_metadata` together with its own dependency `zipp`. All are BSD-, MIT-, or Apache-2.0-licensed and therefore compatible with GPL-3.0-or-later.
+(via pandas); `et_xmlfile` (via openpyxl); and `importlib_metadata` together
+with its own dependency `zipp`. The exact set differs between the Windows and
+macOS builds, because some dependencies are platform- or Python-version
+specific. All are BSD-, MIT-, or Apache-2.0-licensed and therefore compatible
+with GPL-3.0-or-later.
 
 Because this set changes whenever a dependency is upgraded, it is **not
-maintained by hand**. `make_release_flat.py` resolves the full dependency closure
-at build time, copies each component's licence files into `licenses/`, and
-writes `licenses/INVENTORY.md` listing every bundled component with its
-version, licence and the origin of the licence text. That generated inventory
-— not this document — is the authoritative record for a given release.
+maintained by hand**. `make_release_windows.py` and `make_release_mac.py`
+resolve the full dependency closure at build time, copy each component's licence
+files into `licenses/`, and write `licenses/INVENTORY.md` listing every bundled
+component with its version, licence and the origin of the licence text. That
+generated inventory — not this document — is the authoritative record for a
+given release.
 
 ### 1b. Components whose distribution ships no licence text
 
@@ -66,13 +72,16 @@ unmodified upstream licence text is kept in the repository under
 licenses-manual/<distribution name>/LICENSE
 ```
 
-and `make_release_flat.py` copies it into `licenses/<distribution name>/` whenever
+and the release scripts copy it into `licenses/<distribution name>/` whenever
 the package itself provides nothing. The generated `licenses/INVENTORY.md`
 marks such entries with `manual` in its *Source* column, so it stays visible
 which texts came from the package and which were supplied by hand.
 
-No package in the current build needs this. The mechanism is kept because the situation changes with every dependency upgrade: if a build warns that no licence file was found 
-for a package, fetch the upstream text, place it in `licenses-manual/<distribution name>/LICENSE`, and re-run the build before publishing the release.
+No package in the current build needs this. The mechanism is kept because the
+situation changes with every dependency upgrade: if a build warns that no
+licence file was found for a package, fetch the upstream text, place it in
+`licenses-manual/<distribution name>/LICENSE`, and re-run the build before
+publishing the release.
 
 ## 2. OpenSlide — use under the GPL option of LGPL-2.1 §3
 
@@ -99,11 +108,77 @@ This does not affect anyone else's rights: OpenSlide upstream remains available
 under the LGPL-2.1 from its own authors, and recipients who obtain OpenSlide
 from upstream are not bound by the choice made here.
 
+Section 2a sets out an independent basis on which these copies may be
+redistributed, which does not depend on the election made here.
+
+## 2a. OpenSlide — replacing the bundled library
+
+Independently of the election made in §2, the conditions of LGPL-2.1 §6 are met
+for the copies of OpenSlide redistributed with DABquantifier.
+
+**The LGPL text accompanies the distribution**, in `licenses/openslide-bin/` and
+`licenses/openslide-python/` of every release archive.
+
+**OpenSlide is not linked into the executable.** `openslide-python` loads it at
+run time through `ctypes`, so it is shipped as a separate shared library that
+can be replaced without rebuilding DABquantifier:
+
+| Platform | Path inside the release archive |
+|---|---|
+| Windows | `DABquantifier/_internal/openslide_bin/libopenslide-1.dll` |
+| macOS | `DABquantifier.app/Contents/Frameworks/openslide_bin/libopenslide.1.dylib` |
+
+Replacing that file with an ABI-compatible build of OpenSlide (soname
+`libopenslide.1`) is sufficient; no relinking step is required.
+
+**Everything that uses the library is distributed as source.** Both
+DABquantifier itself and `openslide-python` are published as source code, so a
+modified OpenSlide can be used with an unmodified DABquantifier.
+
+**The libraries are redistributed unmodified**, and their complete source is
+distributed alongside the binaries: the source archive of the exact
+`openslide-bin` version used is attached to the release it belongs to, next to
+the binary archives — see §7. It contains the build system together with the
+sources of OpenSlide and all of its dependencies. Upstream, the same material is
+published by the OpenSlide project at
+<https://github.com/openslide/openslide-bin>. The version shipped with a given
+release is recorded in `licenses/INVENTORY.md`.
+
+## 2b. libCZI — statically linked
+
+ZEISS `libCZI` is licensed `LGPL-3.0-or-later` and is offered by Carl Zeiss
+Microscopy GmbH under a dual model, LGPL or commercial. It is **not** used here
+under a commercial licence. `aicspylibczi` builds libCZI as a git submodule and
+links it statically into its Python extension module, so it cannot be replaced
+by substituting a file.
+
+No LGPL relinking obligation arises from this. libCZI reaches DABquantifier
+inside a work that is itself licensed `GPL-3.0-or-later` — `aicspylibczi` — and
+the applicable obligation is therefore the GPL's: the complete corresponding
+source must be available. It is:
+
+| Component | Source |
+|---|---|
+| `aicspylibczi` | <https://github.com/bioio-devs/aicspylibczi> |
+| ZEISS `libCZI` | <https://github.com/ZEISS/libczi> |
+
+The source distribution of `aicspylibczi` contains the libCZI sources in full,
+as the `libCZI/` directory of the archive, so both components are covered by a
+single file. That archive is attached to every release next to the binary
+archives — see §7.
+
+Note that the `aicspylibczi` README states that libCZI "imposes GPLv3". libCZI
+itself is published under the LGPL v3; `aicspylibczi` applies the GPL to the
+combined work, which the LGPL permits. Either way, `aicspylibczi` is
+`GPL-3.0-or-later`, and that is what requires DABquantifier to be GPL.
+
 ## 3. Native libraries bundled by `openslide-bin`
 
 `openslide-bin` redistributes the OpenSlide C library together with its
-dependencies. The SPDX licence expression of the bundled version (4.0.0.11,
-see `licenses/INVENTORY.md` of the release) is:
+dependencies. The version differs between platforms — the v1.5 Windows release
+ships 4.0.0.11 and the macOS release 4.0.0.13; `licenses/INVENTORY.md` of each
+release records the exact version. The SPDX licence expression declared by
+`openslide-bin` is:
 
 ```
 LGPL-2.1-only AND blessing AND BSD-1-Clause AND BSD-2-Clause
@@ -170,16 +245,56 @@ licence to `licenses/`.
 
 In accordance with section 6 of the GPL-3.0, the complete corresponding source
 code for DABquantifier — including all Python sources, the PyInstaller `.spec`
-file and build instructions — is available at:
+files and build instructions — is available at:
 
-**https://github.com/joerg-swg/DABquantifier**
+**<https://github.com/joerg-swg/DABquantifier>**
 
+The corresponding source of the copyleft-licensed components redistributed in
+the binary distribution is **attached to every release as an additional asset**,
+in exactly the versions that release was built from, so that it can be obtained
+from the same place and in the same way as the binaries:
 
+| Asset | Component | Applies to |
+|---|---|---|
+| `aicspylibczi-3.3.1.tar.gz` | `aicspylibczi`, including the full ZEISS `libCZI` sources | both platforms |
+| `openslide_bin-4.0.0.11.tar.gz` | OpenSlide and its native dependencies, with the build system | Windows release |
+| `openslide_bin-4.0.0.13.tar.gz` | OpenSlide and its native dependencies, with the build system | macOS release |
+| `openslide_python-1.4.3.tar.gz` | `openslide-python` | both platforms |
+
+The archives are the unmodified source distributions published by the projects
+themselves. Their upstream homes are:
+
+| Component | Source |
+|---|---|
+| `aicspylibczi` (incl. ZEISS `libCZI`) | <https://github.com/bioio-devs/aicspylibczi> |
+| OpenSlide and its native dependencies | <https://github.com/openslide/openslide-bin> |
+| `openslide-python` | <https://github.com/openslide/openslide-python> |
+
+The versions shipped in a given release are recorded in
+`licenses/INVENTORY.md` inside that release archive; the file names of the
+attached source archives list them explicitly.
+
+### Written offer
+
+Should a release page ever become unavailable, the following offer applies in
+addition. For a period of **three years** from the date on which a given release
+was published, we will, on request from anyone who possesses the corresponding
+binary distribution, supply the complete corresponding source code of the
+copyleft-licensed components redistributed in that release — `aicspylibczi`
+including ZEISS `libCZI`, OpenSlide and its native dependencies as shipped by
+`openslide-bin`, and `openslide-python` — on a medium customarily used for
+software interchange, for no more than the cost of performing the distribution.
+
+Requests should be sent to **joerg.schweiggert@gmail.com**.
+
+The source archives of the exact versions shipped in each release are retained
+for this purpose, so that the offer can be honoured independently of what the
+upstream projects publish at the time of the request.
 
 Copyright (C) 2026 Jörg Schweiggert &lt;joerg.schweiggert@gmail.com&gt; and
 Franz Schweiggert &lt;franz.schweiggert@uni-ulm.de&gt;.
 
 ---
 
-*Last reviewed: 2026-10-06. This file must be updated whenever a dependency is
+*Last reviewed: 2026-12-01. This file must be updated whenever a dependency is
 added, removed or upgraded.*

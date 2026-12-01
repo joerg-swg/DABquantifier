@@ -31,7 +31,7 @@ in its own directory.
 
 ### Windows
 
-Go to the subfolder `DABquantifier` and run `DABquantifier.exe`. On first start,
+Windows archive requires **Windows 10 or later; tested on Windows 11**. Go to the subfolder `DABquantifier` and run `DABquantifier.exe`. On first start,
 Windows protection will show a warning. Click first on "More info" and then on
 "Run anyway".
 
@@ -381,7 +381,7 @@ Copyright (C) 2026 Franz Schweiggert <franz.schweiggert@uni-ulm.de>
 ### Why the GPL?
 
 DABquantifier reads Zeiss CZI whole-slide images through
-[`aicspylibczi`](https://github.com/AllenCellModeling/aicspylibczi), which wraps
+[`aicspylibczi`](https://github.com/bioio-devs/aicspylibczi), which wraps
 ZEISS `libCZI` and is itself licensed under the GPL-3.0-or-later. Any
 distributed program that incorporates it must therefore also be distributed
 under the GPL. A proprietary or differently licensed build of DABquantifier is
@@ -414,6 +414,16 @@ applying the terms of the ordinary GNU General Public License, version 3, to a
 given copy of the library. OpenSlide remains available under the LGPL-2.1 from
 its upstream authors.
 
+The OpenSlide library is loaded at run time and ships as a separate file inside
+the archive — `DABquantifier/_internal/openslide_bin/libopenslide-1.dll` on
+Windows, `DABquantifier.app/Contents/Frameworks/openslide_bin/libopenslide.1.dylib`
+on macOS. It may be replaced with your own ABI-compatible build; no relinking is
+needed.
+
+The source of every copyleft-licensed component redistributed here is attached
+to the release as an additional asset, in the exact version the binaries were
+built from. See `THIRD-PARTY-LICENSES.md`, sections 2a, 2b and 7.
+
 Arial is loaded from the operating system at runtime to label image tiles, with
 an automatic fallback when it is unavailable. No proprietary font file is
 redistributed with DABquantifier.
@@ -422,7 +432,7 @@ redistributed with DABquantifier.
 
 In accordance with section 6 of the GPL-3.0, the complete corresponding source
 code for every released binary — all Python sources, the PyInstaller `.spec`
-file and the build instructions — is published at:
+files and the build instructions — is published at:
 
 **<https://github.com/joerg-swg/DABquantifier>**
 
@@ -475,6 +485,9 @@ DABquantifier-<version>-macos-arm64.zip
     ├── INVENTORY.md
     └── <one directory per bundled component>
 ```
+
+Besides the two binary archives, each release carries the source distributions
+of the copyleft-licensed components as separate assets.
 
 The macOS archive is built for Apple Silicon (arm64). The app bundle contains
 symbolic links, so unpack it with the Finder or with `ditto -x -k`; tools that
